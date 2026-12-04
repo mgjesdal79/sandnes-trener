@@ -66,6 +66,12 @@
   .ltbl{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:10px}
   .ltbl .cap{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid var(--border);font-family:'Bebas Neue';font-size:1.05rem;letter-spacing:.06em;color:var(--yellow)}
   .ltbl .cap .ico{width:30px;height:30px;font-size:1rem;background:#2c2c1a;border:1px solid #4a4420}
+  .ltbl summary.cap{cursor:pointer;list-style:none}
+  .ltbl summary.cap::-webkit-details-marker{display:none}
+  .ltbl summary.cap:hover{background:var(--card-hi)}
+  .ltbl .cap .chev{margin-left:auto;transition:transform .18s}
+  .ltbl[open] summary.cap .chev{transform:rotate(90deg)}
+  .ltbl:not([open]) summary.cap{border-bottom:none}
   .ltbl table{width:100%;border-collapse:collapse;font-size:.82rem}
   .ltbl th{color:var(--muted);font-weight:600;font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:7px 3px}
   .ltbl th.lag{text-align:left;padding-left:12px}
@@ -128,8 +134,7 @@
     <div class="section-label">For laget ditt</div>
     <div class="teamblock">
       <div class="teamsel" onclick="openSheet()">
-        <span class="tico" id="selIco">＋</span>
-        <span class="meta"><span class="lbl">Valgt lag</span><span class="nm" id="selName">Velg lag</span></span>
+        <span class="meta"><span class="nm" id="selName">Velg lag</span></span>
         <span class="switch" id="selSwitch">Velg ▾</span>
       </div>
       <div id="taLine" class="taline" hidden></div>
@@ -248,7 +253,6 @@
     document.getElementById("teamOpts").innerHTML = Object.keys(TEAMS).map(name=>{
       const t = TEAMS[name], has = t.links.length>0;
       return `<button class="teamopt${name===cur?" sel":""}${has?" has":""}" onclick="pick('${name}')">
-        <span class="tico">${t.ico}</span>
         <span class="meta">${name}<small>${t.niva}</small></span>
         <span class="tag">${has?"Lenker klare":"Tomt"}</span>
         <span class="ok">✓</span></button>`;
@@ -291,9 +295,9 @@
         + `<td class="pts">${r.totalPoints}</td></tr>`;
     }).join("");
     const when = new Date(stamp).toLocaleString("no-NO",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
-    return `<div class="ltbl"><div class="cap"><div class="ico">📊</div>Tabell</div>`
+    return `<details class="ltbl" open><summary class="cap"><div class="ico">📊</div>Tabell<span class="chev">›</span></summary>`
       + `<table><thead>${head}</thead><tbody>${body}</tbody></table>`
-      + `<div class="foot"><span>${stale?"⚠ Viser lagret tabell":"🟢 Live fra bandyforbundet.no"}</span><span>Oppdatert ${when}</span></div></div>`;
+      + `<div class="foot"><span>${stale?"⚠ Viser lagret tabell":"🟢 Live fra bandyforbundet.no"}</span><span>Oppdatert ${when}</span></div></details>`;
   }
 
   async function loadTable(t){
@@ -354,11 +358,11 @@
     const played = matches.filter(withRes).sort((a,b)=>new Date(b.matchDate)-new Date(a.matchDate));
     const upcoming = matches.filter(m=>!withRes(m)).sort((a,b)=>new Date(a.matchDate)-new Date(b.matchDate));
     const when = new Date(stamp).toLocaleString("no-NO",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
-    let out = `<div class="ltbl"><div class="cap"><div class="ico">🏒</div>Kamper</div><div style="padding:11px 12px 4px">`;
+    let out = `<details class="ltbl" open><summary class="cap"><div class="ico">🏒</div>Kamper<span class="chev">›</span></summary><div style="padding:11px 12px 4px">`;
     if(upcoming.length) out += `<div class="msub">Kommer</div>` + upcoming.map(m=>matchRow(m,ownOrg)).join("");
     if(played.length)   out += `<div class="msub">Spilt</div>`   + played.map(m=>matchRow(m,ownOrg)).join("");
     if(!matches.length) out += `<div class="emptyteam">Ingen kamper i terminlista ennå.</div>`;
-    out += `</div><div class="foot"><span>${stale?"⚠ Viser lagret liste":"🟢 Live fra bandyforbundet.no"}</span><span>Oppdatert ${when}</span></div></div>`;
+    out += `</div><div class="foot"><span>${stale?"⚠ Viser lagret liste":"🟢 Live fra bandyforbundet.no"}</span><span>Oppdatert ${when}</span></div></details>`;
     return out;
   }
 
@@ -387,7 +391,6 @@
     const name = localStorage.getItem(KEY);
     const taLine = document.getElementById("taLine");
     if(!name){
-      document.getElementById("selIco").textContent = "＋";
       document.getElementById("selName").textContent = "Velg lag";
       document.getElementById("selSwitch").textContent = "Velg ▾";
       taLine.hidden = true;
@@ -397,7 +400,6 @@
       return;
     }
     const t = TEAMS[name];
-    document.getElementById("selIco").textContent = t.ico;
     document.getElementById("selName").textContent = name;
     document.getElementById("selSwitch").textContent = "Bytt ▾";
     if(t.taName){
