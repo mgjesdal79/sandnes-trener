@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Sandnes IBK Trener</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --yellow:#F5C800; --yellow-dim:#c9a400;
+    --black:#0a0a0a; --dark:#141414; --card:#1e1e1e; --card-hi:#262626;
+    --border:#3a3a3a; --text:#fff; --muted:#9a9a9a;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:var(--black);color:var(--text);font-family:'Barlow',sans-serif;min-height:100vh;padding-bottom:40px}
+
+  header{background:var(--black);border-bottom:3px solid var(--yellow);padding:14px 16px;display:flex;align-items:center;justify-content:center;gap:12px;position:sticky;top:0;z-index:20}
+  .clublogo{height:40px;width:auto;flex:0 0 auto}
+  .hdr-sub{font-family:'Bebas Neue';font-size:1.15rem;letter-spacing:.16em;text-transform:uppercase;color:var(--yellow);line-height:1;padding-left:12px;border-left:2px solid var(--border)}
+
+  .container{max-width:520px;margin:0 auto;padding:0 15px}
+  .intro{color:var(--muted);font-size:.92rem;line-height:1.5;margin:18px 2px 4px}
+
+  .section-label{font-family:'Bebas Neue';font-size:1rem;letter-spacing:.2em;color:var(--yellow);margin:26px 0 10px;display:flex;align-items:center;gap:10px}
+  .section-label::after{content:'';flex:1;height:2px;background:linear-gradient(90deg,var(--border),transparent)}
+
+  .teamblock{background:linear-gradient(180deg,#191910,#131310);border:1px solid #4a4420;border-radius:16px;padding:14px;margin-top:10px}
+  .teamsel{display:flex;align-items:center;gap:13px;background:var(--card);border:1px solid var(--yellow-dim);border-radius:13px;padding:12px 13px;cursor:pointer;margin-bottom:13px}
+  .teamsel .tico{width:42px;height:42px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:var(--yellow);color:#111;border-radius:10px;font-family:'Bebas Neue';font-size:1.2rem}
+  .teamsel .meta{flex:1;min-width:0}
+  .teamsel .meta .lbl{font-size:.55rem;color:var(--muted);letter-spacing:.16em;text-transform:uppercase;font-weight:700}
+  .teamsel .meta .nm{font-family:'Bebas Neue';font-size:1.5rem;letter-spacing:.03em;color:var(--yellow);line-height:1}
+  .teamsel .switch{display:flex;align-items:center;gap:5px;color:var(--yellow);font-weight:700;font-size:.82rem;white-space:nowrap}
+
+  .tile{display:flex;align-items:center;gap:14px;background:var(--card);border:1px solid var(--border);border-radius:14px;padding:14px 15px;margin-bottom:11px;text-decoration:none;color:var(--text);transition:background .15s,border-color .15s,transform .05s}
+  .teamblock .tile{margin-bottom:10px}
+  .teamblock .tile:last-child{margin-bottom:0}
+  .tile:active{transform:scale(.99)}
+  .tile:hover{background:var(--card-hi);border-color:#4d4d4d}
+  .ico{width:44px;height:44px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:#2c2c1a;border:1px solid #4a4420;border-radius:11px;font-size:1.35rem}
+  .tile-body{flex:1;min-width:0}
+  .tile-title{font-weight:600;font-size:1.02rem;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .tile-desc{color:var(--muted);font-size:.82rem;margin-top:2px;line-height:1.35}
+  .chev{color:#666;font-size:1.3rem;flex:0 0 auto}
+  .ext{font-size:.62rem;color:var(--yellow-dim);border:1px solid var(--yellow-dim);border-radius:5px;padding:1px 5px;font-weight:700}
+  .own{font-size:.62rem;color:#7fd48a;border:1px solid #3a6b40;border-radius:5px;padding:1px 5px;font-weight:700}
+  .soon{font-size:.62rem;color:#111;background:var(--yellow);border-radius:5px;padding:2px 6px;font-weight:700}
+  .tile.disabled{opacity:.55;pointer-events:none}
+  .emptyteam{color:var(--muted);font-size:.85rem;text-align:center;padding:14px 8px;line-height:1.5}
+  .infotile{background:var(--card);border:1px solid var(--border);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .infotile>summary{list-style:none;display:flex;align-items:center;gap:14px;padding:14px 15px;cursor:pointer}
+  .infotile>summary::-webkit-details-marker{display:none}
+  .infotile>summary:hover{background:var(--card-hi)}
+  .infotile .chev{transition:transform .18s}
+  .infotile[open] .chev{transform:rotate(90deg)}
+  .infobody{padding:0 16px 15px;color:#cfcabb;font-size:.85rem;line-height:1.55}
+  .infobody ul{margin:4px 0 0;padding-left:18px}
+  .infobody li{margin-bottom:6px}
+  .infobody .upd{display:block;color:#777;font-size:.72rem;margin-top:12px;border-top:1px solid var(--border);padding-top:9px}
+  .taline{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap;margin:-4px 2px 13px;font-size:.8rem;color:var(--muted)}
+  .taline b{color:#e7e2d0;font-weight:600}
+  .taline code{font-family:ui-monospace,Menlo,monospace;font-size:.74rem;color:var(--yellow-dim);background:#201d12;border:1px solid #3a3420;border-radius:5px;padding:1px 6px}
+
+  .ltbl{background:var(--card);border:1px solid var(--border);border-radius:14px;overflow:hidden;margin-bottom:10px}
+  .ltbl .cap{display:flex;align-items:center;gap:8px;padding:11px 13px;border-bottom:1px solid var(--border);font-family:'Bebas Neue';font-size:1.05rem;letter-spacing:.06em;color:var(--yellow)}
+  .ltbl .cap .ico{width:30px;height:30px;font-size:1rem;background:#2c2c1a;border:1px solid #4a4420}
+  .ltbl table{width:100%;border-collapse:collapse;font-size:.82rem}
+  .ltbl th{color:var(--muted);font-weight:600;font-size:.64rem;letter-spacing:.08em;text-transform:uppercase;text-align:center;padding:7px 3px}
+  .ltbl th.lag{text-align:left;padding-left:12px}
+  .ltbl td{padding:7px 3px;text-align:center;border-top:1px solid #262626;color:#d8d4c6}
+  .ltbl td.pos{color:var(--muted);width:22px}
+  .ltbl td.lag{text-align:left;padding-left:12px;font-weight:500;color:#fff}
+  .ltbl td.pts{font-weight:700;color:#fff}
+  .ltbl tr.me td{background:#242012}
+  .ltbl tr.me td.lag{color:var(--yellow)}
+  .ltbl tr.me td.pos{color:var(--yellow)}
+  .ltbl .foot{padding:8px 13px;color:#777;font-size:.7rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:8px}
+  .ltbl .loading,.ltbl .err{padding:18px 13px;color:var(--muted);font-size:.85rem;text-align:center}
+  .ltbl .err{color:#d98a8a}
+
+  .mblock{margin-bottom:10px}
+  .msub{font-family:'Bebas Neue';font-size:.95rem;letter-spacing:.1em;color:var(--muted);margin:14px 2px 7px;text-transform:uppercase}
+  .mrow{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px}
+  .mrow .date{flex:0 0 44px;text-align:center;line-height:1.05}
+  .mrow .date .d{font-family:'Bebas Neue';font-size:1.35rem;color:var(--yellow)}
+  .mrow .date .mo{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  .mrow .mid{flex:1;min-width:0}
+  .mrow .teams{font-size:.9rem;font-weight:500;line-height:1.35}
+  .mrow .teams .vs{color:#666;font-weight:400;padding:0 5px}
+  .mrow .teams .own{color:var(--yellow);font-weight:700}
+  .mrow .venue{color:var(--muted);font-size:.74rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mrow .res{flex:0 0 auto;text-align:right;line-height:1.1}
+  .mrow .res .sc{font-family:'Bebas Neue';font-size:1.35rem;letter-spacing:.02em}
+  .mrow .res .sc.win{color:#7fd48a}.mrow .res .sc.loss{color:#d98a8a}.mrow .res .sc.draw{color:#e7e2d0}
+  .mrow .res .tm{font-size:.95rem;font-weight:700;color:#e7e2d0}
+  .mrow .res .lbl{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  footer{text-align:center;color:#555;font-size:.72rem;margin-top:34px;line-height:1.6}
+
+  .scrim{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:40;display:none;align-items:flex-end;justify-content:center}
+  .scrim.open{display:flex}
+  .sheet{background:var(--dark);border:1px solid var(--border);border-bottom:none;border-radius:20px 20px 0 0;width:100%;max-width:520px;padding:20px 18px calc(24px + env(safe-area-inset-bottom));animation:up .22s ease}
+  @keyframes up{from{transform:translateY(40px);opacity:.4}to{transform:translateY(0);opacity:1}}
+  .sheet h2{font-family:'Bebas Neue';font-size:1.6rem;letter-spacing:.04em;color:var(--yellow)}
+  .sheet p.sub{color:var(--muted);font-size:.85rem;margin:4px 0 16px}
+  .teamopt{display:flex;align-items:center;gap:13px;width:100%;text-align:left;background:var(--card);border:1px solid var(--border);border-radius:13px;padding:15px;margin-bottom:10px;color:var(--text);cursor:pointer;font-size:1.05rem;font-weight:600}
+  .teamopt:hover{background:var(--card-hi);border-color:#4d4d4d}
+  .teamopt.sel{border-color:var(--yellow);background:#242012}
+  .teamopt .tico{width:40px;height:40px;flex:0 0 auto;display:flex;align-items:center;justify-content:center;background:var(--yellow);color:#111;border-radius:10px;font-family:'Bebas Neue';font-size:1.2rem}
+  .teamopt .meta{flex:1}
+  .teamopt .meta small{display:block;color:var(--muted);font-size:.78rem;font-weight:400;margin-top:1px}
+  .teamopt .tag{font-size:.6rem;color:#888;border:1px solid #444;border-radius:5px;padding:1px 6px;font-weight:700}
+  .teamopt.has .tag{color:#7fd48a;border-color:#3a6b40}
+  .teamopt .ok{color:var(--yellow);font-size:1.2rem;opacity:0}
+  .teamopt.sel .ok{opacity:1}
+</style>
+</head>
+<body>
+  <header>
+    <img class="clublogo" src="sandnesbik-onblack.png" alt="Sandnes IBK">
+    <span class="hdr-sub">Trenerportal</span>
+  </header>
+
+  <div class="container">
+    <p class="intro">Alt du trenger som trener – samlet på ett sted.</p>
+
+    <div class="section-label">For laget ditt</div>
+    <div class="teamblock">
+      <div class="teamsel" onclick="openSheet()">
+        <span class="tico" id="selIco">＋</span>
+        <span class="meta"><span class="lbl">Valgt lag</span><span class="nm" id="selName">Velg lag</span></span>
+        <span class="switch" id="selSwitch">Velg ▾</span>
+      </div>
+      <div id="taLine" class="taline" hidden></div>
+      <div id="liveTable"></div>
+      <div id="liveMatches"></div>
+      <div id="teamLinks"></div>
+    </div>
+
+    <div class="section-label">Verktøy &amp; praktisk</div>
+
+    <a class="tile" href="https://mgjesdal79.github.io/dommerbetaling/" target="_blank" rel="noopener">
+      <div class="ico">💸</div>
+      <div class="tile-body">
+        <div class="tile-title">Dommerbetaling <span class="own">VÅR APP</span></div>
+        <div class="tile-desc">Fyll ut og lag PDF for refusjon av dommerpenger</div>
+      </div>
+      <div class="chev">›</div>
+    </a>
+
+    <a class="tile" href="https://sandnesibk.no/treningstider" target="_blank" rel="noopener">
+      <div class="ico">⏱️</div>
+      <div class="tile-body">
+        <div class="tile-title">Treningstider <span class="ext">EKSTERN</span></div>
+        <div class="tile-desc">Treningstider for alle lag – sandnesibk.no</div>
+      </div>
+      <div class="chev">›</div>
+    </a>
+
+    <a class="tile" href="#">
+      <div class="ico">📲</div>
+      <div class="tile-body">
+        <div class="tile-title">Melde inn i Spond <span class="ext">EKSTERN</span></div>
+        <div class="tile-desc">Slik legger du til nye spillere – sandnesibk.no</div>
+      </div>
+      <div class="chev">›</div>
+    </a>
+
+    <a class="tile disabled" href="#">
+      <div class="ico">🎥</div>
+      <div class="tile-body">
+        <div class="tile-title">Scoreboard i Kleivanehallen <span class="soon">KOMMER</span></div>
+        <div class="tile-desc">Videoguide for hvordan anleggstavla styres</div>
+      </div>
+      <div class="chev">›</div>
+    </a>
+
+    <div class="section-label">Dispensasjoner</div>
+
+    <a class="tile" href="https://bandyforbundet.no/sorvest-bandyregion/?page_id=1475" target="_blank" rel="noopener">
+      <div class="ico">📄</div>
+      <div class="tile-body">
+        <div class="tile-title">Dispensasjoner – startside <span class="ext">EKSTERN</span></div>
+        <div class="tile-desc">Oversikt og info – Sørvest Bandyregion</div>
+      </div>
+      <div class="chev">›</div>
+    </a>
+
+    <a class="tile" href="https://innebandyturnering.no/disp/vedtak.php" target="_blank" rel="noopener">
+      <div class="ico">⚖️</div>
+      <div class="tile-body">
+        <div class="tile-title">Dispensasjoner – vedtak <span class="ext">EKSTERN</span></div>
+        <div class="tile-desc">Se vedtak på innsendte søknader</div>
+      </div>
+      <div class="chev">›</div>
+    </a>
+
+    <a class="tile" href="https://innebandyturnering.no/disp/index.php" target="_blank" rel="noopener">
+      <div class="ico">✍️</div>
+      <div class="tile-body">
+        <div class="tile-title">Dispensasjoner – søknadsskjema <span class="ext">EKSTERN</span></div>
+        <div class="tile-desc">Send inn ny dispensasjonssøknad</div>
+      </div>
+      <div class="chev">›</div>
+    </a>
+
+    <footer>Sandnes IBK Trener · utkast / mockup<br>Tips: last siden på nytt – valgt lag huskes</footer>
+  </div>
+
+  <div class="scrim" id="scrim">
+    <div class="sheet">
+      <h2>Velg laget ditt</h2>
+      <p class="sub">Vi husker valget. «Lenker klare» er fylt ut; de andre lagene er tomme til vi legger dem inn.</p>
+      <div id="teamOpts"></div>
+    </div>
+  </div>
+
+<script>
+  const KEY = "trener-mockup-team";
+
+  // Laget styrer hvilke lenker som vises. Tomt array = "ikke lagt inn ennaa".
+  const TEAMS = {
+    "G13 X": {ico:"G13", niva:"Gutter 13",
+      taName:"Sandnes G13X", taCode:"LA110200074020",
+      tournamentId:"448114", ownOrg:"Sandnes G13X",
+      links:[
+      {ico:"🏒", title:"Kamper i G13-serien", desc:"Terminliste og resultater – Sørvest Bandyregion", url:"https://bandyforbundet.no/sorvest-bandyregion/?page_id=10073#/sport/72/season/201073/region/447841/tournament/448114/tab/0"},
+      {type:"info", ico:"📋", title:"Serieregler &amp; seriesystem (G13)", desc:"Kamplengde, spillere, sluttspill, dispensasjon", updated:"4. des 2026", html:`<ul>
+        <li><b>Kamplengde:</b> 3×15 min. Tiden stoppes på utvisninger og mål – men ikke på mål når ett lag leder med 5+ mål, eller totalt antall mål passerer 8. Siste 3 min spilles effektivt ved ≤3 måls differanse.</li>
+        <li><b>Antall spillere:</b> 5 utespillere + målvakt.</li>
+        <li><b>Seriesystem:</b> Grunnserie (alle møter alle én gang) fram til vinterferien, deretter A- og B-sluttspill. Poeng fra grunnserien tas med. 10 lag → 14 kamper.</li>
+        <li><b>Sidebytte:</b> Ingen i grunnserien, sidebytte i sluttspill.</li>
+        <li><b>Dispensasjon:</b> Ingen aldersdispensasjon uten forhåndsgodkjenning av Sportslig utvalg.</li>
+      </ul>`}
+    ]},
+    "G15":           {ico:"G15", niva:"Gutter 15",        links:[]},
+    "Sandnes 3":     {ico:"S3",  niva:"Senior",           links:[]},
+    "3.klasse gutt": {ico:"3K",  niva:"Barn, 3. klasse",  links:[]}
+  };
+
+  function openSheet(){ renderOpts(); document.getElementById("scrim").classList.add("open"); }
+  function closeSheet(){ document.getElementById("scrim").classList.remove("open"); }
+  document.getElementById("scrim").addEventListener("click", e=>{ if(e.target.id==="scrim") closeSheet(); });
+
+  function renderOpts(){
+    const cur = localStorage.getItem(KEY);
+    document.getElementById("teamOpts").innerHTML = Object.keys(TEAMS).map(name=>{
+      const t = TEAMS[name], has = t.links.length>0;
+      return `<button class="teamopt${name===cur?" sel":""}${has?" has":""}" onclick="pick('${name}')">
+        <span class="tico">${t.ico}</span>
+        <span class="meta">${name}<small>${t.niva}</small></span>
+        <span class="tag">${has?"Lenker klare":"Tomt"}</span>
+        <span class="ok">✓</span></button>`;
+    }).join("");
+  }
+
+  function pick(name){ localStorage.setItem(KEY, name); closeSheet(); apply(); }
+
+  function tileHtml(l){
+    if(l.type==="info"){
+      return `<details class="infotile">
+        <summary>
+          <div class="ico">${l.ico}</div>
+          <div class="tile-body"><div class="tile-title">${l.title}</div><div class="tile-desc">${l.desc}</div></div>
+          <div class="chev">›</div>
+        </summary>
+        <div class="infobody">${l.html}<span class="upd">🔄 Hentet fra bandyforbundet.no · sist oppdatert ${l.updated}</span></div>
+      </details>`;
+    }
+    return `<a class="tile" href="${l.url}" target="_blank" rel="noopener">
+      <div class="ico">${l.ico}</div>
+      <div class="tile-body">
+        <div class="tile-title">${l.title} <span class="ext">EKSTERN</span></div>
+        <div class="tile-desc">${l.desc}</div>
+      </div>
+      <div class="chev">›</div></a>`;
+  }
+
+  // --- Live tabell fra NIF-API (CORS: *) ---
+  const API = "https://api.app04.nbf.clh.no";
+  const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+
+  function tableHtml(rows, ownOrg, stamp, stale){
+    const head = `<tr><th>#</th><th class="lag">Lag</th><th>K</th><th>S</th><th>U</th><th>T</th><th>Mål</th><th>+/-</th><th>P</th></tr>`;
+    const body = rows.sort((a,b)=>a.position-b.position).map(r=>{
+      const me = ownOrg && r.orgName===ownOrg ? " class=\"me\"" : "";
+      return `<tr${me}><td class="pos">${r.position}</td><td class="lag">${esc(r.orgName)}</td>`
+        + `<td>${r.matches}</td><td>${r.victories}</td><td>${r.draws}</td><td>${r.losses}</td>`
+        + `<td>${esc(r.totalGoalsFormatted)}</td><td>${r.goalDifference>0?"+":""}${r.goalDifference}</td>`
+        + `<td class="pts">${r.totalPoints}</td></tr>`;
+    }).join("");
+    const when = new Date(stamp).toLocaleString("no-NO",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+    return `<div class="ltbl"><div class="cap"><div class="ico">📊</div>Tabell</div>`
+      + `<table><thead>${head}</thead><tbody>${body}</tbody></table>`
+      + `<div class="foot"><span>${stale?"⚠ Viser lagret tabell":"🟢 Live fra bandyforbundet.no"}</span><span>Oppdatert ${when}</span></div></div>`;
+  }
+
+  async function loadTable(t){
+    const box = document.getElementById("liveTable");
+    if(!t.tournamentId){ box.innerHTML = ""; return; }
+    const ck = "trener-tbl-" + t.tournamentId;
+    box.innerHTML = `<div class="ltbl"><div class="cap"><div class="ico">📊</div>Tabell</div><div class="loading">Henter tabell …</div></div>`;
+    // vis cache umiddelbart hvis vi har den
+    let cached = null;
+    try{ cached = JSON.parse(localStorage.getItem(ck)); }catch(e){}
+    if(cached) box.innerHTML = tableHtml(cached.rows, t.ownOrg, cached.ts, true);
+    try{
+      const res = await fetch(`${API}/api/v1/ta/TournamentStandings/?tournamentId=${t.tournamentId}`);
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      const rows = await res.json();
+      const ts = Date.now();
+      localStorage.setItem(ck, JSON.stringify({rows, ts}));
+      box.innerHTML = tableHtml(rows, t.ownOrg, ts, false);
+    }catch(e){
+      if(!cached) box.innerHTML = `<div class="ltbl"><div class="cap"><div class="ico">📊</div>Tabell</div><div class="err">Kunne ikke hente tabell akkurat nå.<br>Sjekk nett og prøv igjen.</div></div>`;
+    }
+  }
+
+  // --- Live kampliste ---
+  const MO = ["jan","feb","mar","apr","mai","jun","jul","aug","sep","okt","nov","des"];
+  const teamName = m => (m.hometeamOverriddenName || m.hometeam || "");
+  const awayName = m => (m.awayteamOverriddenName || m.awayteam || "");
+  function fmtTime(v){ const s=String(v||"").padStart(4,"0").slice(0,4); return s.slice(0,2)+":"+s.slice(2); }
+
+  function matchRow(m, ownOrg){
+    const d = new Date(m.matchDate);
+    const dd = isNaN(d) ? "" : `<div class="d">${d.getDate()}</div><div class="mo">${MO[d.getMonth()]}</div>`;
+    const h = teamName(m), a = awayName(m);
+    const isOwn = s => ownOrg && s===ownOrg;
+    const hc = isOwn(h)?' class="own"':"", ac = isOwn(a)?' class="own"':"";
+    const teams = `<span${hc}>${esc(h)}</span><span class="vs">–</span><span${ac}>${esc(a)}</span>`;
+    const r = m.matchResult;
+    let res;
+    if(r && (r.matchEndResult || (r.homeGoals!=null && r.awayGoals!=null))){
+      const hg = r.homeGoals, ag = r.awayGoals;
+      let cls = "draw";
+      if(ownOrg && hg!=null && ag!=null){
+        const ownHome = isOwn(h), ownAway = isOwn(a);
+        if(ownHome || ownAway){ const won = ownHome ? hg>ag : ag>hg, lost = ownHome ? hg<ag : ag<hg; cls = won?"win":lost?"loss":"draw"; }
+      }
+      res = `<div class="sc ${cls}">${esc(r.matchEndResult || (hg+"-"+ag))}</div>`;
+    } else {
+      res = `<div class="tm">${fmtTime(m.matchStartTime)}</div><div class="lbl">kl</div>`;
+    }
+    return `<div class="mrow"><div class="date">${dd}</div>`
+      + `<div class="mid"><div class="teams">${teams}</div><div class="venue">${esc(m.activityAreaName||"")}</div></div>`
+      + `<div class="res">${res}</div></div>`;
+  }
+
+  function matchesHtml(allMatches, ownOrg, stamp, stale){
+    const matches = ownOrg ? allMatches.filter(m=>teamName(m)===ownOrg || awayName(m)===ownOrg) : allMatches;
+    const withRes = m => { const r=m.matchResult; return !!(r && (r.matchEndResult || (r.homeGoals!=null && r.awayGoals!=null))); };
+    const played = matches.filter(withRes).sort((a,b)=>new Date(b.matchDate)-new Date(a.matchDate));
+    const upcoming = matches.filter(m=>!withRes(m)).sort((a,b)=>new Date(a.matchDate)-new Date(b.matchDate));
+    const when = new Date(stamp).toLocaleString("no-NO",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
+    let out = `<div class="ltbl"><div class="cap"><div class="ico">🏒</div>Kamper</div><div style="padding:11px 12px 4px">`;
+    if(upcoming.length) out += `<div class="msub">Kommer</div>` + upcoming.map(m=>matchRow(m,ownOrg)).join("");
+    if(played.length)   out += `<div class="msub">Spilt</div>`   + played.map(m=>matchRow(m,ownOrg)).join("");
+    if(!matches.length) out += `<div class="emptyteam">Ingen kamper i terminlista ennå.</div>`;
+    out += `</div><div class="foot"><span>${stale?"⚠ Viser lagret liste":"🟢 Live fra bandyforbundet.no"}</span><span>Oppdatert ${when}</span></div></div>`;
+    return out;
+  }
+
+  async function loadMatches(t){
+    const box = document.getElementById("liveMatches");
+    if(!t.tournamentId){ box.innerHTML = ""; return; }
+    const ck = "trener-mch-" + t.tournamentId;
+    let cached = null; try{ cached = JSON.parse(localStorage.getItem(ck)); }catch(e){}
+    box.innerHTML = cached
+      ? matchesHtml(cached.matches, t.ownOrg, cached.ts, true)
+      : `<div class="ltbl"><div class="cap"><div class="ico">🏒</div>Kamper</div><div class="loading">Henter kamper …</div></div>`;
+    try{
+      const res = await fetch(`${API}/api/v1/ta/TournamentMatches/?tournamentId=${t.tournamentId}`);
+      if(!res.ok) throw new Error("HTTP " + res.status);
+      const data = await res.json();
+      const matches = data.matches || [];
+      const ts = Date.now();
+      localStorage.setItem(ck, JSON.stringify({matches, ts}));
+      box.innerHTML = matchesHtml(matches, t.ownOrg, ts, false);
+    }catch(e){
+      if(!cached) box.innerHTML = `<div class="ltbl"><div class="cap"><div class="ico">🏒</div>Kamper</div><div class="err">Kunne ikke hente kamper akkurat nå.</div></div>`;
+    }
+  }
+
+  function apply(){
+    const name = localStorage.getItem(KEY);
+    const taLine = document.getElementById("taLine");
+    if(!name){
+      document.getElementById("selIco").textContent = "＋";
+      document.getElementById("selName").textContent = "Velg lag";
+      document.getElementById("selSwitch").textContent = "Velg ▾";
+      taLine.hidden = true;
+      document.getElementById("liveTable").innerHTML = "";
+      document.getElementById("liveMatches").innerHTML = "";
+      document.getElementById("teamLinks").innerHTML = `<div class="emptyteam">Trykk over for å velge lag – da dukker lagets lenker opp her. Resten av portalen kan du bruke uansett.</div>`;
+      return;
+    }
+    const t = TEAMS[name];
+    document.getElementById("selIco").textContent = t.ico;
+    document.getElementById("selName").textContent = name;
+    document.getElementById("selSwitch").textContent = "Bytt ▾";
+    if(t.taName){
+      taLine.hidden = false;
+      taLine.innerHTML = `I Min bandy / TA: <b>${esc(t.taName)}</b> <code>${esc(t.taCode)}</code>`;
+    } else { taLine.hidden = true; }
+    loadTable(t);
+    loadMatches(t);
+    document.getElementById("teamLinks").innerHTML = t.links.length
+      ? t.links.map(tileHtml).join("")
+      : `<div class="emptyteam">Ingen lenker lagt inn for <b>${name}</b> ennå.<br>G13 X er ferdig satt opp – de andre lagene fyller vi på etter hvert.</div>`;
+  }
+
+  apply();
+</script>
+</body>
+</html>
