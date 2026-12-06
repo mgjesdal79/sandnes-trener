@@ -18,5 +18,8 @@ Rediger `TEAMS`-objektet i `index.html`:
 - `ownOrg` – lagets `orgName` i tabellen, for å utheve egen rad.
 - `taName` / `taCode` – lagets navn/kode i Min bandy / TA (vises øverst).
 - `links[]` – ekstra lenker/infokort. Tomt = «ikke lagt inn ennå».
+- `noTable:true` – skjul tabellen (f.eks. barneidrett som ikke rangeres).
+- `noResults:true` – kretsen publiserer ikke resultater (G11 o.l.); kampene grupperes
+  på dato i «Kommer»/«Spilt» i stedet for på resultat, og ingen sluttresultat vises.
 
 Full dokumentasjon av API og design: `docs/superpowers/specs/2026-12-04-sandnes-ibk-trener-design.md`.
