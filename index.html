@@ -225,11 +225,8 @@
   const KEY = "trener-mockup-team";
 
   // Laget styrer hvilke lenker som vises. Tomt array = "ikke lagt inn ennaa".
-  const TEAMS = {
-    "G13 X": {ico:"G13", niva:"Gutter 13",
-      taName:"Sandnes G13X", taCode:"LA110200074020",
-      tournamentId:"448114", ownOrg:"Sandnes G13X",
-      links:[
+  // Delte lenker for G13-lag (samme serie: Gutter 13 Rogaland)
+  const G13_LINKS = [
       {ico:"🏒", title:"Kampsenter G13", desc:"Terminliste og resultater – Sørvest Bandyregion", url:"https://bandyforbundet.no/sorvest-bandyregion/?page_id=10073#/sport/72/season/201073/region/447841/tournament/448114/tab/0"},
       {type:"info", ico:"📋", title:"Serieregler &amp; seriesystem (G13)", desc:"Kamplengde, spillere, sluttspill, dispensasjon", updated:"4. des 2026", html:`<ul>
         <li><b>Kamplengde:</b> 3×15 min. Tiden stoppes på utvisninger og mål – men ikke på mål når ett lag leder med 5+ mål, eller totalt antall mål passerer 8. Siste 3 min spilles effektivt ved ≤3 måls differanse.</li>
@@ -238,7 +235,17 @@
         <li><b>Sidebytte:</b> Ingen i grunnserien, sidebytte i sluttspill.</li>
         <li><b>Dispensasjon:</b> Ingen aldersdispensasjon uten forhåndsgodkjenning av Sportslig utvalg.</li>
       </ul>`}
-    ]},
+  ];
+
+  const TEAMS = {
+    "G13 X": {niva:"Gutter 13",
+      taName:"Sandnes G13X", taCode:"LA110200074020",
+      tournamentId:"448114", ownOrg:"Sandnes G13X",
+      links:G13_LINKS},
+    "G13 Kleivane": {niva:"Gutter 13",
+      taName:"Sandnes G13 Kleivane", taCode:"LA11020074046",
+      tournamentId:"448114", ownOrg:"Sandnes G13 Kleivane",
+      links:G13_LINKS},
     "G11 Giske": {niva:"Gutter 11",
       taName:"Sandnes Giske 2015", taCode:"LA11020074036",
       tournamentId:"448113", ownOrg:"Sandnes Giske 2015",
