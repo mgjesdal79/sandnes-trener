@@ -239,6 +239,13 @@
         <li><b>Dispensasjon:</b> Ingen aldersdispensasjon uten forhåndsgodkjenning av Sportslig utvalg.</li>
       </ul>`}
     ]},
+    "G11 Giske": {niva:"Gutter 11",
+      taName:"Sandnes Giske 2015", taCode:"LA11020074036",
+      tournamentId:"448113", ownOrg:"Sandnes Giske 2015",
+      noTable:true, noResults:true,
+      links:[
+      {ico:"🏒", title:"Kampoppsett G11", desc:"Terminliste – Gutter 11 Rogaland", url:"https://bandyforbundet.no/sorvest-bandyregion/?page_id=10073#/sport/72/season/201073/region/447841/tournament/448113/tab/0"}
+    ]},
     "G15":           {ico:"G15", niva:"Gutter 15",        links:[]},
     "Sandnes 3":     {ico:"S3",  niva:"Senior",           links:[]},
     "3.klasse gutt": {ico:"3K",  niva:"Barn, 3. klasse",  links:[]}
@@ -302,7 +309,7 @@
 
   async function loadTable(t){
     const box = document.getElementById("liveTable");
-    if(!t.tournamentId){ box.innerHTML = ""; return; }
+    if(!t.tournamentId || t.noTable){ box.innerHTML = ""; return; }
     const ck = "trener-tbl-" + t.tournamentId;
     box.innerHTML = `<div class="ltbl"><div class="cap"><div class="ico">📊</div>Tabell</div><div class="loading">Henter tabell …</div></div>`;
     // vis cache umiddelbart hvis vi har den
@@ -352,17 +359,20 @@
       + `<div class="res">${res}</div></div>`;
   }
 
-  function matchesHtml(allMatches, ownOrg, stamp, stale){
+  function matchesHtml(allMatches, ownOrg, stamp, stale, noResults){
     const matches = ownOrg ? allMatches.filter(m=>teamName(m)===ownOrg || awayName(m)===ownOrg) : allMatches;
     const withRes = m => { const r=m.matchResult; return !!(r && (r.matchEndResult || (r.homeGoals!=null && r.awayGoals!=null))); };
-    const played = matches.filter(withRes).sort((a,b)=>new Date(b.matchDate)-new Date(a.matchDate));
-    const upcoming = matches.filter(m=>!withRes(m)).sort((a,b)=>new Date(a.matchDate)-new Date(b.matchDate));
+    const today = new Date(); today.setHours(0,0,0,0);
+    const isPlayed = noResults ? (m=>new Date(m.matchDate) < today) : withRes;
+    const played = matches.filter(isPlayed).sort((a,b)=>new Date(b.matchDate)-new Date(a.matchDate));
+    const upcoming = matches.filter(m=>!isPlayed(m)).sort((a,b)=>new Date(a.matchDate)-new Date(b.matchDate));
     const when = new Date(stamp).toLocaleString("no-NO",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
     let out = `<details class="ltbl" open><summary class="cap"><div class="ico">🏒</div>Kamper<span class="chev">›</span></summary><div style="padding:11px 12px 4px">`;
     if(upcoming.length) out += `<div class="msub">Kommer</div>` + upcoming.map(m=>matchRow(m,ownOrg)).join("");
     if(played.length)   out += `<div class="msub">Spilt</div>`   + played.map(m=>matchRow(m,ownOrg)).join("");
     if(!matches.length) out += `<div class="emptyteam">Ingen kamper i terminlista ennå.</div>`;
-    out += `</div><div class="foot"><span>${stale?"⚠ Viser lagret liste":"🟢 Live fra bandyforbundet.no"}</span><span>Oppdatert ${when}</span></div></details>`;
+    const footL = stale ? "⚠ Viser lagret liste" : (noResults ? "🟢 Terminliste · resultater publiseres ikke for G11" : "🟢 Live fra bandyforbundet.no");
+    out += `</div><div class="foot"><span>${footL}</span><span>Oppdatert ${when}</span></div></details>`;
     return out;
   }
 
@@ -372,7 +382,7 @@
     const ck = "trener-mch-" + t.tournamentId;
     let cached = null; try{ cached = JSON.parse(localStorage.getItem(ck)); }catch(e){}
     box.innerHTML = cached
-      ? matchesHtml(cached.matches, t.ownOrg, cached.ts, true)
+      ? matchesHtml(cached.matches, t.ownOrg, cached.ts, true, t.noResults)
       : `<div class="ltbl"><div class="cap"><div class="ico">🏒</div>Kamper</div><div class="loading">Henter kamper …</div></div>`;
     try{
       const res = await fetch(`${API}/api/v1/ta/TournamentMatches/?tournamentId=${t.tournamentId}`);
@@ -381,7 +391,7 @@
       const matches = data.matches || [];
       const ts = Date.now();
       localStorage.setItem(ck, JSON.stringify({matches, ts}));
-      box.innerHTML = matchesHtml(matches, t.ownOrg, ts, false);
+      box.innerHTML = matchesHtml(matches, t.ownOrg, ts, false, t.noResults);
     }catch(e){
       if(!cached) box.innerHTML = `<div class="ltbl"><div class="cap"><div class="ico">🏒</div>Kamper</div><div class="err">Kunne ikke hente kamper akkurat nå.</div></div>`;
     }
