@@ -89,6 +89,8 @@
 
   .mblock{margin-bottom:10px}
   .msub{font-family:'Bebas Neue';font-size:.95rem;letter-spacing:.1em;color:var(--muted);margin:14px 2px 7px;text-transform:uppercase}
+  .mmonth{display:flex;align-items:center;gap:9px;margin:13px 2px 8px;color:#6f6a58;font-size:.64rem;font-weight:700;letter-spacing:.16em;text-transform:uppercase}
+  .mmonth::after{content:"";flex:1;height:1px;background:var(--border)}
   .mrow{display:flex;align-items:center;gap:11px;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:10px 12px;margin-bottom:8px}
   .mrow .date{flex:0 0 44px;text-align:center;line-height:1.05}
   .mrow .date .d{font-family:'Bebas Neue';font-size:1.35rem;color:var(--yellow)}
@@ -405,6 +407,18 @@
 
   // --- Live kampliste ---
   const MO = ["jan","feb","mar","apr","mai","jun","jul","aug","sep","okt","nov","des"];
+  const MOF = ["Januar","Februar","Mars","April","Mai","Juni","Juli","August","September","Oktober","November","Desember"];
+  function rowsWithMonths(list, ownOrg){
+    let out = "", cur = null;
+    list.forEach((m,i)=>{
+      const d = new Date(m.matchDate);
+      const key = isNaN(d) ? "x" : d.getFullYear()+"-"+d.getMonth();
+      if(i>0 && key!==cur && !isNaN(d)) out += `<div class="mmonth">${MOF[d.getMonth()]} ${d.getFullYear()}</div>`;
+      cur = key;
+      out += matchRow(m, ownOrg);
+    });
+    return out;
+  }
   const teamName = m => (m.hometeamOverriddenName || m.hometeam || "");
   const awayName = m => (m.awayteamOverriddenName || m.awayteam || "");
   function fmtTime(v){ const s=String(v||"").padStart(4,"0").slice(0,4); return s.slice(0,2)+":"+s.slice(2); }
@@ -448,8 +462,8 @@
         + `<button type="button" class="allmatches" onclick="openMatches()">Alle kamper ▾</button></div>`
       : "";
     let out = `<details class="ltbl" id="secKamper" ${secAttr('kamper')} ontoggle="saveSec('kamper',this)"><summary class="cap"><div class="ico">🏒</div>Kamper<span class="chev">›</span></summary><div style="padding:11px 12px 4px">`;
-    if(upcoming.length) out += `<div class="msub">Kommer</div>` + upcoming.map(m=>matchRow(m,ownOrg)).join("");
-    if(played.length)   out += `<div class="msub">Spilt</div>`   + played.map(m=>matchRow(m,ownOrg)).join("");
+    if(upcoming.length) out += `<div class="msub">Kommer</div>` + rowsWithMonths(upcoming, ownOrg);
+    if(played.length)   out += `<div class="msub">Spilt</div>`   + rowsWithMonths(played, ownOrg);
     if(!matches.length) out += `<div class="emptyteam">Ingen kamper i terminlista ennå.</div>`;
     const footL = stale ? "⚠ Viser lagret liste" : (noResults ? "🟢 Terminliste · resultater publiseres ikke for G11" : "🟢 Live fra bandyforbundet.no");
     out += `</div><div class="foot"><span>${footL}</span><span>Oppdatert ${when}</span></div></details>`;
