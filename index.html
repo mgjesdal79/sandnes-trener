@@ -80,8 +80,9 @@
   .ltbl td.lag{text-align:left;padding-left:12px;font-weight:500;color:#fff}
   .ltbl td.pts{font-weight:700;color:#fff}
   .ltbl tr.me td{background:#242012}
-  .ltbl tr.me td.lag{color:var(--yellow)}
-  .ltbl tr.me td.pos{color:var(--yellow)}
+  .ltbl tr.me td.lag{color:var(--yellow);font-weight:700;box-shadow:inset 3px 0 0 var(--yellow)}
+  .ltbl tr.me td.pos{color:var(--yellow);font-weight:700}
+  .ltbl tr.me td.pts{color:var(--yellow)}
   .ltbl .foot{padding:8px 13px;color:#777;font-size:.7rem;border-top:1px solid var(--border);display:flex;justify-content:space-between;gap:8px}
   .ltbl .loading,.ltbl .err{padding:18px 13px;color:var(--muted);font-size:.85rem;text-align:center}
   .ltbl .err{color:#d98a8a}
@@ -95,13 +96,24 @@
   .mrow .mid{flex:1;min-width:0}
   .mrow .teams{font-size:.9rem;font-weight:500;line-height:1.35}
   .mrow .teams .vs{color:#666;font-weight:400;padding:0 5px}
-  .mrow .teams .own{color:var(--yellow)}
+  .mrow .teams .own{font-size:inherit;color:var(--yellow);font-weight:700;border:none;border-radius:0;padding:0;background:none}
   .mrow .venue{color:var(--muted);font-size:.74rem;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
   .mrow .res{flex:0 0 auto;text-align:right;line-height:1.1}
   .mrow .res .sc{font-family:'Bebas Neue';font-size:1.35rem;letter-spacing:.02em}
   .mrow .res .sc.win{color:#7fd48a}.mrow .res .sc.loss{color:#d98a8a}.mrow .res .sc.draw{color:#e7e2d0}
   .mrow .res .tm{font-size:.95rem;font-weight:700;color:#e7e2d0}
   .mrow .res .lbl{font-size:.6rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+
+  .matchwrap{margin-bottom:10px}
+  .nexthero{background:var(--card);border:1px solid #4a4420;border-radius:14px;padding:11px 13px 12px;margin-bottom:10px}
+  .nexthero .nextlabel{font-family:'Bebas Neue';font-size:.85rem;letter-spacing:.12em;color:var(--yellow);text-transform:uppercase;margin:0 1px 7px}
+  .nexthero .mrow{background:transparent;border:none;border-radius:0;padding:0;margin:0}
+  .allmatches{display:block;width:100%;margin-top:11px;background:transparent;border:1px solid var(--border);border-radius:11px;color:var(--yellow);font-family:'Barlow';font-weight:700;font-size:.82rem;letter-spacing:.02em;padding:9px;cursor:pointer}
+  .allmatches:hover{background:var(--card-hi)}
+  /* Når Kamper er kollapset og det finnes en neste-kamp-hero, er hero'ens knapp eneste åpner → skjul summary-baren */
+  .nexthero ~ details.ltbl:not([open]) > summary.cap{display:none}
+  /* Når Kamper er åpnet, vises neste kamp i selve lista → skjul hero'en */
+  .matchwrap:has(> details.ltbl[open]) > .nexthero{display:none}
   footer{text-align:center;color:#555;font-size:.72rem;margin-top:34px;line-height:1.6}
 
   .scrim{position:fixed;inset:0;background:rgba(0,0,0,.72);z-index:40;display:none;align-items:flex-end;justify-content:center}
@@ -145,8 +157,8 @@
         <span class="switch" id="selSwitch">Velg ▾</span>
       </div>
       <div id="taLine" class="taline" hidden></div>
-      <div id="liveTable"></div>
       <div id="liveMatches"></div>
+      <div id="liveTable"></div>
       <div id="teamLinks"></div>
     </div>
 
@@ -350,6 +362,11 @@
   const API = "https://api.app04.nbf.clh.no";
   const esc = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
 
+  // Kollaps-tilstand huskes per seksjon (default kollapset)
+  function secAttr(key){ return localStorage.getItem('trener-open-'+key)==='1' ? 'open' : ''; }
+  function saveSec(key, el){ try{ localStorage.setItem('trener-open-'+key, el.open?'1':'0'); }catch(e){} }
+  function openMatches(){ const el=document.getElementById('secKamper'); if(el){ el.open=true; saveSec('kamper',el); } }
+
   function tableHtml(rows, ownOrg, stamp, stale){
     const head = `<tr><th>#</th><th class="lag">Lag</th><th>K</th><th>S</th><th>U</th><th>T</th><th>Mål</th><th>+/-</th><th>P</th></tr>`;
     const body = rows.sort((a,b)=>a.position-b.position).map(r=>{
@@ -360,7 +377,7 @@
         + `<td class="pts">${r.totalPoints}</td></tr>`;
     }).join("");
     const when = new Date(stamp).toLocaleString("no-NO",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
-    return `<details class="ltbl" open><summary class="cap"><div class="ico">📊</div>Tabell<span class="chev">›</span></summary>`
+    return `<details class="ltbl" id="secTabell" ${secAttr('tabell')} ontoggle="saveSec('tabell',this)"><summary class="cap"><div class="ico">📊</div>Tabell<span class="chev">›</span></summary>`
       + `<table><thead>${head}</thead><tbody>${body}</tbody></table>`
       + `<div class="foot"><span>${stale?"⚠ Viser lagret tabell":"🟢 Live fra bandyforbundet.no"}</span><span>Oppdatert ${when}</span></div></details>`;
   }
@@ -410,7 +427,7 @@
       }
       res = `<div class="sc ${cls}">${esc(r.matchEndResult || (hg+"-"+ag))}</div>`;
     } else {
-      res = `<div class="tm">${fmtTime(m.matchStartTime)}</div><div class="lbl">kl</div>`;
+      res = `<div class="tm">${fmtTime(m.matchStartTime)}</div>`;
     }
     return `<div class="mrow"><div class="date">${dd}</div>`
       + `<div class="mid"><div class="teams">${teams}</div><div class="venue">${esc(m.activityAreaName||"")}</div></div>`
@@ -425,13 +442,18 @@
     const played = matches.filter(isPlayed).sort((a,b)=>new Date(b.matchDate)-new Date(a.matchDate));
     const upcoming = matches.filter(m=>!isPlayed(m)).sort((a,b)=>new Date(a.matchDate)-new Date(b.matchDate));
     const when = new Date(stamp).toLocaleString("no-NO",{day:"2-digit",month:"short",hour:"2-digit",minute:"2-digit"});
-    let out = `<details class="ltbl" open><summary class="cap"><div class="ico">🏒</div>Kamper<span class="chev">›</span></summary><div style="padding:11px 12px 4px">`;
+    const next = upcoming[0];
+    const hero = next
+      ? `<div class="nexthero"><div class="nextlabel">Neste kamp</div>${matchRow(next,ownOrg)}`
+        + `<button type="button" class="allmatches" onclick="openMatches()">Alle kamper ▾</button></div>`
+      : "";
+    let out = `<details class="ltbl" id="secKamper" ${secAttr('kamper')} ontoggle="saveSec('kamper',this)"><summary class="cap"><div class="ico">🏒</div>Kamper<span class="chev">›</span></summary><div style="padding:11px 12px 4px">`;
     if(upcoming.length) out += `<div class="msub">Kommer</div>` + upcoming.map(m=>matchRow(m,ownOrg)).join("");
     if(played.length)   out += `<div class="msub">Spilt</div>`   + played.map(m=>matchRow(m,ownOrg)).join("");
     if(!matches.length) out += `<div class="emptyteam">Ingen kamper i terminlista ennå.</div>`;
     const footL = stale ? "⚠ Viser lagret liste" : (noResults ? "🟢 Terminliste · resultater publiseres ikke for G11" : "🟢 Live fra bandyforbundet.no");
     out += `</div><div class="foot"><span>${footL}</span><span>Oppdatert ${when}</span></div></details>`;
-    return out;
+    return `<div class="matchwrap">${hero}${out}</div>`;
   }
 
   async function loadMatches(t){
